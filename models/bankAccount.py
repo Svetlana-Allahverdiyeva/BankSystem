@@ -11,9 +11,12 @@ class BankAccount:
         if not isinstance(accountNumber, str) or not accountNumber.strip():
             raise ValueError("Account number cannot be empty!")
 
+        if isinstance(balance, bool):
+            raise ValueError("Balance must be a number!")
+        
         try:
             balance = float(balance)
-        except (ValueError, TypeError):
+        except (ValueError, TypeError, OverflowError):
             raise ValueError("Balance must be a number!")
 
         if balance < 0 or balance == float("inf") or balance != balance:
@@ -34,7 +37,7 @@ class BankAccount:
         try:
             amount = float(amount)
             return amount > 0 and amount < float("inf")
-        except (ValueError, TypeError):
+        except (ValueError, TypeError, OverflowError):
             return False
 
     def deposit(self, amount):
@@ -43,6 +46,11 @@ class BankAccount:
             return False
 
         amount = float(amount)
+
+        if self.balance + amount == float("inf"):
+            print("Amount is too large!")
+            return False
+
         self.balance += amount
 
         transaction = Transaction(
